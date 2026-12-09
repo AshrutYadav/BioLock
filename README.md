@@ -1,5 +1,7 @@
 # BioLock
 
+> **Android Companion APK:** [Download BioLock Android Companion APK (Google Drive)](https://drive.google.com/drive/folders/1Qu7MVDB64tSF9kYGVCIIMQNjRLb0GHj3?usp=drive_link)
+
 BioLock is a local-first Windows 11 desktop application locker built with C# and .NET 10 (WPF + WPF-UI), with an architecture designed to support optional Android fingerprint authentication in a future milestone.
 
 ## Current Development Status
