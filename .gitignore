@@ -1,0 +1,50 @@
+# .NET / Visual Studio
+bin/
+obj/
+.vs/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+TestResults/
+coverage/
+*.trx
+*.coverage
+*.coveragexml
+
+# Local databases & secrets
+*.db
+*.db-shm
+*.db-wal
+*.sqlite
+*.sqlite3
+appsettings.Development.json
+appsettings.Local.json
+secrets.json
+
+# Logs & temporary files
+*.log
+logs/
+tmp/
+temp/
+
+# Android / Gradle (deferred)
+.gradle/
+build/
+local.properties
+*.apk
+*.aab
+
+# Installer & release outputs
+artifacts/
+installer/**/Output/
+*.exe
+!tools/**/*.exe
+*.msi
+*.msix
+*.zip
+
+# OS
+Thumbs.db
+Desktop.ini
+.DS_Store

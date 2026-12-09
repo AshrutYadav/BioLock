@@ -1,0 +1,2 @@
+-keep class com.biolock.companion.model.** { *; }
+-keepattributes Signature, *Annotation*

@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFramework>net10.0-windows10.0.22621.0</TargetFramework>
+    <RootNamespace>BioLock.LogonService</RootNamespace>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+  </PropertyGroup>
+  <ItemGroup>
+    <PackageReference Include="Microsoft.Extensions.Hosting" />
+    <PackageReference Include="System.Security.Cryptography.ProtectedData" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="..\BioLock.Core\BioLock.Core.csproj" />
+    <ProjectReference Include="..\BioLock.Protocol\BioLock.Protocol.csproj" />
+    <ProjectReference Include="..\BioLock.Security\BioLock.Security.csproj" />
+    <ProjectReference Include="..\BioLock.Windows\BioLock.Windows.csproj" />
+  </ItemGroup>
+</Project>

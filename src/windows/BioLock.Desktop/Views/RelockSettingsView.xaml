@@ -1,0 +1,298 @@
+<UserControl x:Class="BioLock.Desktop.Views.RelockSettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PagePadding}" MaxWidth="880">
+            <!-- Header -->
+            <StackPanel Margin="{StaticResource SectionSpacing}">
+                <TextBlock Style="{StaticResource BioPageTitleStyle}" Text="Automatic Relocking Rules" />
+                <TextBlock Margin="0,4,0,0"
+                           Style="{StaticResource BioPageSubtitleStyle}"
+                           Text="Configure session, lifecycle, and inactivity relock triggers applied uniformly to all protected applications." />
+            </StackPanel>
+
+            <!-- Banners -->
+            <Border Style="{StaticResource BioErrorBannerStyle}"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="ErrorCircle20" Foreground="{StaticResource BioDangerBrush}" Margin="0,0,10,0" />
+                    <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource BioSuccessBannerStyle}"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="CheckmarkCircle20" Foreground="{StaticResource BioSuccessBrush}" Margin="0,0,10,0" />
+                    <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Empty State when no apps registered -->
+            <Border Style="{StaticResource BioEmptyStateBorderStyle}"
+                    Visibility="{Binding HasApplications, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                <StackPanel HorizontalAlignment="Center" MaxWidth="420">
+                    <ui:SymbolIcon Symbol="Timer24" FontSize="28" Foreground="{StaticResource BioTextMutedBrush}" Margin="0,0,0,8" />
+                    <TextBlock HorizontalAlignment="Center"
+                               Style="{StaticResource BioCardHeadingStyle}"
+                               Text="No Protected Applications Available" />
+                    <TextBlock HorizontalAlignment="Center"
+                               TextAlignment="Center"
+                               Margin="0,4,0,0"
+                               Style="{StaticResource BioSupportingTextStyle}"
+                               Text="Add at least one application under Add Application before configuring relock rules." />
+                </StackPanel>
+            </Border>
+
+            <!-- Rule Cards -->
+            <StackPanel Visibility="{Binding HasApplications, Converter={StaticResource BoolToVisibilityConverter}}">
+                <!-- Session & Lifecycle Card -->
+                <Border Style="{StaticResource BioCardContainerStyle}" Margin="{StaticResource SectionSpacing}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,14">
+                            <ui:SymbolIcon Symbol="LockClosed24"
+                                           FontSize="18"
+                                           Foreground="{StaticResource BioAccentPrimaryBrush}"
+                                           Margin="0,0,10,0" />
+                            <TextBlock Style="{StaticResource BioSectionTitleStyle}" Text="Session &amp; Lifecycle" />
+                        </StackPanel>
+
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}" Margin="0,0,0,10">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource BioCardHeadingStyle}"
+                                               Text="Relock when Windows session is locked" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource BioSupportingTextStyle}"
+                                               Text="Immediately require re-authentication whenever Windows locks (Win+L) or switches user." />
+                                </StackPanel>
+                                <ui:ToggleSwitch Grid.Column="1"
+                                                 VerticalAlignment="Center"
+                                                 IsChecked="{Binding RelockOnSessionLock}" />
+                            </Grid>
+                        </Border>
+
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <StackPanel Grid.Column="0" Margin="0,0,16,0">
+                                    <TextBlock Style="{StaticResource BioCardHeadingStyle}"
+                                               Text="Relock when the protected application exits" />
+                                    <TextBlock Margin="0,3,0,0"
+                                               Style="{StaticResource BioSupportingTextStyle}"
+                                               Text="Require authentication again on the next launch after all windows of the application close." />
+                                </StackPanel>
+                                <ui:ToggleSwitch Grid.Column="1"
+                                                 VerticalAlignment="Center"
+                                                 IsChecked="{Binding RelockOnAppExit}" />
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+                </Border>
+
+                <!-- Independent Inactivity Rules Card -->
+                <Border Style="{StaticResource BioCardContainerStyle}" Margin="{StaticResource SectionSpacing}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,0,0,4">
+                            <ui:SymbolIcon Symbol="Timer24"
+                                           FontSize="18"
+                                           Foreground="{StaticResource BioAccentPrimaryBrush}"
+                                           Margin="0,0,10,0" />
+                            <TextBlock Style="{StaticResource BioSectionTitleStyle}" Text="Inactivity Rules" />
+                        </StackPanel>
+                        <TextBlock Margin="0,0,0,16"
+                                   Style="{StaticResource BioSupportingTextStyle}"
+                                   Text="Each inactivity condition is tracked independently (range: 1–1440 minutes)." />
+
+                        <!-- Rule 1: In-App Inactivity -->
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Grid.Column="0"
+                                                   Symbol="Window24"
+                                                   FontSize="18"
+                                                   Foreground="{StaticResource BioAccentPrimaryBrush}"
+                                                   Margin="0,0,12,0"
+                                                   VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource BioCardHeadingStyle}"
+                                                   Text="Inactivity inside the protected application" />
+                                        <TextBlock Margin="0,2,0,0"
+                                                   Style="{StaticResource BioSupportingTextStyle}"
+                                                   Text="Triggers when no input occurs while this application holds foreground focus." />
+                                    </StackPanel>
+                                    <Border Grid.Column="2"
+                                            Style="{StaticResource BioBadgeBorderStyle}"
+                                            Background="{StaticResource BioBgCardBrush}"
+                                            BorderBrush="{StaticResource BioBorderBrush}"
+                                            BorderThickness="1"
+                                            Margin="0,0,12,0">
+                                        <TextBlock FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource BioAccentPrimaryBrush}"
+                                                   Text="{Binding InAppSummaryText}" />
+                                    </Border>
+                                    <ui:ToggleSwitch Grid.Column="3"
+                                                     VerticalAlignment="Center"
+                                                     IsChecked="{Binding EnableInAppInactivity}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="30,12,0,0"
+                                            IsEnabled="{Binding EnableInAppInactivity}">
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="1m" Margin="0,0,6,0" Command="{Binding SetInAppPresetCommand}" CommandParameter="1" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="5m" Margin="0,0,6,0" Command="{Binding SetInAppPresetCommand}" CommandParameter="5" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="10m" Margin="0,0,6,0" Command="{Binding SetInAppPresetCommand}" CommandParameter="10" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="30m" Margin="0,0,14,0" Command="{Binding SetInAppPresetCommand}" CommandParameter="30" />
+                                    <ui:TextBox Style="{StaticResource BioTextBoxStyle}"
+                                                Width="84"
+                                                Text="{Binding InAppInactivityMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="minutes"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Style="{StaticResource BioSupportingTextStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Rule 2: Background Inactivity -->
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}" Margin="0,0,0,12">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Grid.Column="0"
+                                                   Symbol="AppFolder24"
+                                                   FontSize="18"
+                                                   Foreground="{StaticResource BioWarningBrush}"
+                                                   Margin="0,0,12,0"
+                                                   VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource BioCardHeadingStyle}"
+                                                   Text="Time spent in the background" />
+                                        <TextBlock Margin="0,2,0,0"
+                                                   Style="{StaticResource BioSupportingTextStyle}"
+                                                   Text="Triggers after you switch away to another window, even if you stay active elsewhere on Windows." />
+                                    </StackPanel>
+                                    <Border Grid.Column="2"
+                                            Style="{StaticResource BioBadgeBorderStyle}"
+                                            Background="{StaticResource BioBgCardBrush}"
+                                            BorderBrush="{StaticResource BioBorderBrush}"
+                                            BorderThickness="1"
+                                            Margin="0,0,12,0">
+                                        <TextBlock FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource BioWarningBrush}"
+                                                   Text="{Binding BackgroundSummaryText}" />
+                                    </Border>
+                                    <ui:ToggleSwitch Grid.Column="3"
+                                                     VerticalAlignment="Center"
+                                                     IsChecked="{Binding EnableBackgroundInactivity}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="30,12,0,0"
+                                            IsEnabled="{Binding EnableBackgroundInactivity}">
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="1m" Margin="0,0,6,0" Command="{Binding SetBackgroundPresetCommand}" CommandParameter="1" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="5m" Margin="0,0,6,0" Command="{Binding SetBackgroundPresetCommand}" CommandParameter="5" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="10m" Margin="0,0,6,0" Command="{Binding SetBackgroundPresetCommand}" CommandParameter="10" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="30m" Margin="0,0,14,0" Command="{Binding SetBackgroundPresetCommand}" CommandParameter="30" />
+                                    <ui:TextBox Style="{StaticResource BioTextBoxStyle}"
+                                                Width="84"
+                                                Text="{Binding BackgroundInactivityMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="minutes"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Style="{StaticResource BioSupportingTextStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <!-- Rule 3: System-Wide Windows Inactivity -->
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}" Margin="0,0,0,18">
+                            <StackPanel>
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="Auto" />
+                                    </Grid.ColumnDefinitions>
+                                    <ui:SymbolIcon Grid.Column="0"
+                                                   Symbol="Desktop24"
+                                                   FontSize="18"
+                                                   Foreground="{StaticResource BioSuccessBrush}"
+                                                   Margin="0,0,12,0"
+                                                   VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" Margin="0,0,12,0">
+                                        <TextBlock Style="{StaticResource BioCardHeadingStyle}"
+                                                   Text="System-wide Windows inactivity" />
+                                        <TextBlock Margin="0,2,0,0"
+                                                   Style="{StaticResource BioSupportingTextStyle}"
+                                                   Text="Triggers when no keyboard or mouse input is detected anywhere on the computer." />
+                                    </StackPanel>
+                                    <Border Grid.Column="2"
+                                            Style="{StaticResource BioBadgeBorderStyle}"
+                                            Background="{StaticResource BioBgCardBrush}"
+                                            BorderBrush="{StaticResource BioBorderBrush}"
+                                            BorderThickness="1"
+                                            Margin="0,0,12,0">
+                                        <TextBlock FontSize="11.5"
+                                                   FontWeight="SemiBold"
+                                                   Foreground="{StaticResource BioSuccessBrush}"
+                                                   Text="{Binding SystemSummaryText}" />
+                                    </Border>
+                                    <ui:ToggleSwitch Grid.Column="3"
+                                                     VerticalAlignment="Center"
+                                                     IsChecked="{Binding EnableSystemInactivity}" />
+                                </Grid>
+
+                                <StackPanel Orientation="Horizontal"
+                                            Margin="30,12,0,0"
+                                            IsEnabled="{Binding EnableSystemInactivity}">
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="1m" Margin="0,0,6,0" Command="{Binding SetSystemPresetCommand}" CommandParameter="1" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="5m" Margin="0,0,6,0" Command="{Binding SetSystemPresetCommand}" CommandParameter="5" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="10m" Margin="0,0,6,0" Command="{Binding SetSystemPresetCommand}" CommandParameter="10" />
+                                    <ui:Button Style="{StaticResource BioPresetButtonStyle}" Content="30m" Margin="0,0,14,0" Command="{Binding SetSystemPresetCommand}" CommandParameter="30" />
+                                    <ui:TextBox Style="{StaticResource BioTextBoxStyle}"
+                                                Width="84"
+                                                Text="{Binding SystemInactivityMinutes, UpdateSourceTrigger=PropertyChanged}" />
+                                    <TextBlock Text="minutes"
+                                               VerticalAlignment="Center"
+                                               Margin="8,0,0,0"
+                                               Style="{StaticResource BioSupportingTextStyle}" />
+                                </StackPanel>
+                            </StackPanel>
+                        </Border>
+
+                        <ui:Button Style="{StaticResource BioPrimaryButtonStyle}"
+                                   HorizontalAlignment="Left"
+                                   Command="{Binding SaveCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Save20" FontSize="15" Margin="0,0,7,0" />
+                                <TextBlock Text="Save Relock Rules" />
+                            </StackPanel>
+                        </ui:Button>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

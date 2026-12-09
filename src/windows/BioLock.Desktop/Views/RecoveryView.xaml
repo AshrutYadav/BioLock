@@ -1,0 +1,350 @@
+<UserControl x:Class="BioLock.Desktop.Views.RecoveryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml">
+    <ScrollViewer VerticalScrollBarVisibility="Auto">
+        <StackPanel Margin="{StaticResource PagePadding}" MaxWidth="880">
+            <!-- Header -->
+            <StackPanel Margin="{StaticResource SectionSpacing}">
+                <TextBlock Style="{StaticResource BioPageTitleStyle}" Text="Recovery &amp; Backup Access" />
+                <TextBlock Margin="0,4,0,0"
+                           Style="{StaticResource BioPageSubtitleStyle}"
+                           Text="Protect emergency access with an offline 256-bit Master Recovery Key and 10 single-use backup codes." />
+            </StackPanel>
+
+            <!-- Feedback Banners -->
+            <Border Style="{StaticResource BioErrorBannerStyle}"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="ErrorCircle20" Foreground="{StaticResource BioDangerBrush}" Margin="0,0,10,0" />
+                    <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+            <Border Style="{StaticResource BioSuccessBannerStyle}"
+                    Visibility="{Binding StatusMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="CheckmarkCircle20" Foreground="{StaticResource BioSuccessBrush}" Margin="0,0,10,0" />
+                    <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}" Text="{Binding StatusMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Card 1: Master Recovery Key & Rotation -->
+            <Border Style="{StaticResource BioCardContainerStyle}" Margin="{StaticResource SectionSpacing}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Style="{StaticResource BioIconWellStyle}"
+                                Margin="0,0,14,0"
+                                Background="{StaticResource BioAccentSubtleBrush}"
+                                BorderBrush="{StaticResource BioAccentPrimaryBrush}">
+                            <ui:SymbolIcon Symbol="ShieldKeyhole24" FontSize="20" Foreground="{StaticResource BioAccentPrimaryBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource BioSectionTitleStyle}" Text="Master Recovery Key" />
+                            <TextBlock Margin="0,2,0,0"
+                                       Style="{StaticResource BioSupportingTextStyle}"
+                                       Text="Stored only as a one-way cryptographic verifier. Previously generated secrets are never stored in readable form." />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Status Chips -->
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="12" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource BioElevatedSurfaceStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BioLabelTextStyle}" Text="MASTER KEY STATUS" />
+                                <TextBlock Margin="0,6,0,0" FontSize="15" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Not Generated" />
+                                            <Setter Property="Foreground" Value="{StaticResource BioWarningBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRecoveryKeyConfigured}" Value="True">
+                                                    <Setter Property="Text" Value="Configured" />
+                                                    <Setter Property="Foreground" Value="{StaticResource BioSuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+
+                        <Border Grid.Column="2" Style="{StaticResource BioElevatedSurfaceStyle}">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BioLabelTextStyle}" Text="OFFLINE STORAGE CONFIRMATION" />
+                                <TextBlock Margin="0,6,0,0" FontSize="15" FontWeight="SemiBold">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Setter Property="Text" Value="Pending Confirmation" />
+                                            <Setter Property="Foreground" Value="{StaticResource BioWarningBrush}" />
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsRecoveryKeyConfirmed}" Value="True">
+                                                    <Setter Property="Text" Value="Confirmed Saved Offline" />
+                                                    <Setter Property="Foreground" Value="{StaticResource BioSuccessBrush}" />
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+
+                    <!-- Rotation Warning Banner -->
+                    <Border Style="{StaticResource BioWarningBannerStyle}"
+                            Visibility="{Binding RequiresPasswordToRotate, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <StackPanel Orientation="Horizontal">
+                            <ui:SymbolIcon Symbol="Warning20" Foreground="{StaticResource BioWarningBrush}" Margin="0,0,10,0" />
+                            <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}"
+                                       TextWrapping="Wrap"
+                                       Text="Generating a new recovery set invalidates your previous Master Recovery Key and all unused backup codes." />
+                        </StackPanel>
+                    </Border>
+
+                    <ui:PasswordBox x:Name="GenerationPasswordBox"
+                                    Style="{StaticResource BioPasswordBoxStyle}"
+                                    Margin="0,0,0,12"
+                                    PlaceholderText="Current BioLock password (required to rotate existing recovery material)"
+                                    Visibility="{Binding RequiresPasswordToRotate, Converter={StaticResource BoolToVisibilityConverter}}"
+                                    PasswordChanged="OnGenerationPasswordChanged" />
+
+                    <ui:Button Style="{StaticResource BioPrimaryButtonStyle}"
+                               HorizontalAlignment="Left"
+                               Content="Generate / Rotate Master Key &amp; 10 Backup Codes"
+                               Click="OnClearGenerationPasswordBox"
+                               Command="{Binding GenerateRecoveryMaterialCommand}" />
+                </StackPanel>
+            </Border>
+
+            <!-- Card 2: Backup Codes (Status + Ephemeral One-Time Reveal Vault) -->
+            <Border Style="{StaticResource BioCardContainerStyle}" Margin="{StaticResource SectionSpacing}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,12">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+
+                        <Border Grid.Column="0" Style="{StaticResource BioIconWellStyle}" Margin="0,0,14,0">
+                            <ui:SymbolIcon Symbol="TicketDiagonal24" FontSize="20" Foreground="{StaticResource BioWarningBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource BioSectionTitleStyle}" Text="Backup Codes" />
+                            <TextBlock Margin="0,2,0,0"
+                                       Style="{StaticResource BioSupportingTextStyle}"
+                                       Text="10 single-use emergency codes. Each code can authorize one recovery reset and is permanently consumed afterward." />
+                        </StackPanel>
+                        <Border Grid.Column="2"
+                                Style="{StaticResource BioBadgeBorderStyle}"
+                                Background="{StaticResource BioBgElevatedBrush}"
+                                BorderBrush="{StaticResource BioBorderBrush}"
+                                BorderThickness="1">
+                            <TextBlock FontSize="12"
+                                       FontWeight="SemiBold"
+                                       Foreground="{StaticResource BioTextPrimaryBrush}"
+                                       Text="{Binding RemainingBackupCodesCount, StringFormat='{}{0} / 10 Remaining'}" />
+                        </Border>
+                    </Grid>
+
+                    <!-- Shown ONLY right after generation -->
+                    <StackPanel Visibility="{Binding HasDisplayedRecoveryMaterial, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Border Style="{StaticResource BioElevatedSurfaceStyle}"
+                                BorderBrush="{StaticResource BioAccentPrimaryBrush}"
+                                Margin="0,4,0,12">
+                            <StackPanel>
+                                <TextBlock Style="{StaticResource BioLabelTextStyle}"
+                                           Foreground="{StaticResource BioWarningBrush}"
+                                           Text="SHOWN ONCE — COPY OR WRITE THESE DOWN OFFLINE NOW"
+                                           Margin="0,0,0,10" />
+
+                                <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="256-Bit Master Recovery Key" />
+                                <TextBox IsReadOnly="True"
+                                         Margin="0,6,0,14"
+                                         Padding="10,8"
+                                         FontFamily="{StaticResource BioMonoFontFamily}"
+                                         FontSize="13.5"
+                                         Foreground="{StaticResource BioTextPrimaryBrush}"
+                                         Background="{StaticResource BioBgInputBrush}"
+                                         BorderBrush="{StaticResource BioBorderBrush}"
+                                         BorderThickness="1"
+                                         TextWrapping="Wrap"
+                                         Text="{Binding DisplayedMasterRecoveryKey, Mode=OneWay}" />
+
+                                <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="10 Single-Use Backup Codes" Margin="0,0,0,8" />
+                                <ItemsControl ItemsSource="{Binding DisplayedBackupCodes}">
+                                    <ItemsControl.ItemsPanel>
+                                        <ItemsPanelTemplate>
+                                            <UniformGrid Columns="2" />
+                                        </ItemsPanelTemplate>
+                                    </ItemsControl.ItemsPanel>
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Margin="0,0,8,6"
+                                                    Padding="10,6"
+                                                    CornerRadius="6"
+                                                    Background="{StaticResource BioBgInputBrush}"
+                                                    BorderBrush="{StaticResource BioBorderSubtleBrush}"
+                                                    BorderThickness="1">
+                                                <TextBlock FontFamily="{StaticResource BioMonoFontFamily}"
+                                                           FontSize="13"
+                                                           Foreground="{StaticResource BioTextPrimaryBrush}"
+                                                           Text="{Binding}" />
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </Border>
+
+                        <CheckBox IsChecked="{Binding UserCheckedSafeStorage}"
+                                  Margin="0,0,0,12"
+                                  Content="I have stored this Master Recovery Key and backup codes in a safe offline location." />
+
+                        <StackPanel Orientation="Horizontal">
+                            <ui:Button Style="{StaticResource BioPrimaryButtonStyle}"
+                                       Margin="0,0,8,0"
+                                       Content="Confirm Safe Storage"
+                                       Command="{Binding ConfirmStoredCommand}" />
+                            <ui:Button Style="{StaticResource BioSecondaryButtonStyle}"
+                                       Margin="0,0,8,0"
+                                       Click="OnCopyRecoveryMaterialClick">
+                                <StackPanel Orientation="Horizontal">
+                                    <ui:SymbolIcon Symbol="Copy20" FontSize="14" Margin="0,0,6,0" />
+                                    <TextBlock Text="Copy All" />
+                                </StackPanel>
+                            </ui:Button>
+                            <ui:Button Style="{StaticResource BioSecondaryButtonStyle}"
+                                       Content="Clear From Screen"
+                                       Command="{Binding ClearDisplayedMaterialCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+
+                    <!-- Default hidden-secret note when not freshly generated -->
+                    <TextBlock Style="{StaticResource BioSupportingTextStyle}"
+                               Visibility="{Binding HasDisplayedRecoveryMaterial, Converter={StaticResource InverseBoolToVisibilityConverter}}"
+                               Text="For your security, existing recovery keys and backup codes cannot be viewed after confirmation. Rotate recovery material above if you lose your saved copy." />
+                </StackPanel>
+            </Border>
+
+            <!-- Card 3: Recovery Password Reset -->
+            <Border Style="{StaticResource BioCardContainerStyle}">
+                <StackPanel>
+                    <Grid Margin="0,0,0,14">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="Auto" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border Grid.Column="0"
+                                Style="{StaticResource BioIconWellStyle}"
+                                Margin="0,0,14,0"
+                                Background="{StaticResource BioDangerSubtleBrush}"
+                                BorderBrush="{StaticResource BioDangerBrush}">
+                            <ui:SymbolIcon Symbol="KeyReset24" FontSize="20" Foreground="{StaticResource BioDangerBrush}" />
+                        </Border>
+                        <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                            <TextBlock Style="{StaticResource BioSectionTitleStyle}" Text="Recovery Password" />
+                            <TextBlock Margin="0,2,0,0"
+                                       Style="{StaticResource BioSupportingTextStyle}"
+                                       Text="Step 1: Authorize recovery using your Master Key, a single-use Backup Code, or Windows Hello. Step 2: Set a new BioLock password." />
+                        </StackPanel>
+                    </Grid>
+
+                    <!-- Step 1: Authorize -->
+                    <StackPanel Visibility="{Binding IsRecoveryAuthorized, Converter={StaticResource InverseBoolToVisibilityConverter}}">
+                        <Grid Margin="0,0,0,10">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Style="{StaticResource BioTextBoxStyle}"
+                                        PlaceholderText="Enter 256-bit Master Recovery Key (dashes optional)"
+                                        Text="{Binding RecoveryKeyInput, UpdateSourceTrigger=PropertyChanged}" />
+                            <ui:Button Grid.Column="2"
+                                       Style="{StaticResource BioPrimaryButtonStyle}"
+                                       Content="Authorize with Key"
+                                       Command="{Binding AuthorizeWithRecoveryKeyCommand}" />
+                        </Grid>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="10" />
+                                <ColumnDefinition Width="Auto" />
+                            </Grid.ColumnDefinitions>
+                            <ui:TextBox Grid.Column="0"
+                                        Style="{StaticResource BioTextBoxStyle}"
+                                        PlaceholderText="Enter a single-use Backup Code (XXXX-XXXX-XXXX-XXXX)"
+                                        Text="{Binding BackupCodeInput, UpdateSourceTrigger=PropertyChanged}" />
+                            <ui:Button Grid.Column="2"
+                                       Style="{StaticResource BioSecondaryButtonStyle}"
+                                       Content="Authorize with Backup Code"
+                                       Command="{Binding AuthorizeWithBackupCodeCommand}" />
+                        </Grid>
+
+                        <ui:Button Style="{StaticResource BioSecondaryButtonStyle}"
+                                   Visibility="{Binding IsWindowsHelloEnabled, Converter={StaticResource BoolToVisibilityConverter}}"
+                                   Command="{Binding AuthorizeWithWindowsHelloCommand}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="Fingerprint20" FontSize="15" Margin="0,0,7,0" />
+                                <TextBlock Text="Authorize with Windows Hello" />
+                            </StackPanel>
+                        </ui:Button>
+                    </StackPanel>
+
+                    <!-- Step 2: Set New Password -->
+                    <StackPanel Visibility="{Binding IsRecoveryAuthorized, Converter={StaticResource BoolToVisibilityConverter}}">
+                        <Border Style="{StaticResource BioSuccessBannerStyle}">
+                            <StackPanel Orientation="Horizontal">
+                                <ui:SymbolIcon Symbol="ShieldCheckmark20" Foreground="{StaticResource BioSuccessBrush}" Margin="0,0,10,0" />
+                                <TextBlock FontWeight="SemiBold"
+                                           Foreground="{StaticResource BioTextPrimaryBrush}"
+                                           Text="{Binding AuthorizedMethodDisplay}" />
+                            </StackPanel>
+                        </Border>
+
+                        <Grid Margin="0,0,0,12">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*" />
+                                <ColumnDefinition Width="12" />
+                                <ColumnDefinition Width="*" />
+                            </Grid.ColumnDefinitions>
+                            <ui:PasswordBox x:Name="RecoveryNewPasswordBox"
+                                            Grid.Column="0"
+                                            Style="{StaticResource BioPasswordBoxStyle}"
+                                            PlaceholderText="New BioLock password (min 8 characters)"
+                                            PasswordChanged="OnRecoveryNewPasswordChanged" />
+                            <ui:PasswordBox x:Name="RecoveryConfirmPasswordBox"
+                                            Grid.Column="2"
+                                            Style="{StaticResource BioPasswordBoxStyle}"
+                                            PlaceholderText="Confirm new BioLock password"
+                                            PasswordChanged="OnRecoveryConfirmPasswordChanged" />
+                        </Grid>
+
+                        <ui:ToggleSwitch Margin="0,0,0,14"
+                                         IsChecked="{Binding RotateRecoveryMaterialOnReset}"
+                                         Content="Also rotate Master Recovery Key and generate 10 fresh backup codes" />
+
+                        <ui:Button Style="{StaticResource BioPrimaryButtonStyle}"
+                                   HorizontalAlignment="Left"
+                                   Content="Reset BioLock Password &amp; Relock Apps"
+                                   Click="OnClearRecoveryPasswordBoxes"
+                                   Command="{Binding CompletePasswordResetCommand}" />
+                    </StackPanel>
+                </StackPanel>
+            </Border>
+        </StackPanel>
+    </ScrollViewer>
+</UserControl>

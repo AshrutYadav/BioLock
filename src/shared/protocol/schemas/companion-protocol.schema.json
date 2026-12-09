@@ -1,0 +1,77 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://biolock.local/schemas/companion-protocol-1.0.json",
+  "title": "BioLock Companion Protocol v1.0",
+  "type": "object",
+  "required": ["version", "messageId", "type", "payloadJson"],
+  "properties": {
+    "version": { "type": "string", "const": "1.0" },
+    "messageId": { "type": "string", "format": "uuid" },
+    "type": {
+      "type": "string",
+      "enum": [
+        "Ping",
+        "PairRequest",
+        "PairResponse",
+        "PollChallenges",
+        "ChallengeBatch",
+        "SubmitChallengeResponse",
+        "ChallengeResult",
+        "Error"
+      ]
+    },
+    "payloadJson": { "type": "string" }
+  },
+  "$defs": {
+    "QrPairingPayload": {
+      "type": "object",
+      "required": ["version", "sessionId", "hostId", "hostName", "addresses", "port", "pairingToken", "expiresAt"],
+      "properties": {
+        "version": { "type": "string", "const": "1.0" },
+        "sessionId": { "type": "string", "format": "uuid" },
+        "hostId": { "type": "string" },
+        "hostName": { "type": "string" },
+        "addresses": { "type": "array", "minItems": 1, "items": { "type": "string" } },
+        "port": { "type": "integer", "minimum": 1, "maximum": 65535 },
+        "pairingToken": { "type": "string" },
+        "expiresAt": { "type": "string", "format": "date-time" },
+        "certFingerprint": { "type": ["string", "null"] }
+      }
+    },
+    "PairRequest": {
+      "type": "object",
+      "required": ["SessionId", "HostId", "PairingToken", "DeviceIdentifier", "DeviceName", "PublicKeySpkiBase64", "ProofSignatureBase64"],
+      "properties": {
+        "SessionId": { "type": "string", "format": "uuid" },
+        "HostId": { "type": "string" },
+        "PairingToken": { "type": "string" },
+        "DeviceIdentifier": { "type": "string", "maxLength": 256 },
+        "DeviceName": { "type": "string", "maxLength": 160 },
+        "PublicKeySpkiBase64": { "type": "string" },
+        "ProofSignatureBase64": { "type": "string" }
+      }
+    },
+    "ChallengeOffer": {
+      "type": "object",
+      "required": ["challengeId", "targetDisplayName", "hostId", "nonceBase64", "issuedAtUtc", "expiresAtUtc"],
+      "properties": {
+        "challengeId": { "type": "string", "format": "uuid" },
+        "applicationId": { "type": ["string", "null"], "format": "uuid" },
+        "targetDisplayName": { "type": "string" },
+        "hostId": { "type": "string" },
+        "nonceBase64": { "type": "string" },
+        "issuedAtUtc": { "type": "string", "format": "date-time" },
+        "expiresAtUtc": { "type": "string", "format": "date-time" }
+      }
+    },
+    "SignedChallengeResponse": {
+      "type": "object",
+      "required": ["challengeId", "deviceIdentifier", "signatureBase64"],
+      "properties": {
+        "challengeId": { "type": "string", "format": "uuid" },
+        "deviceIdentifier": { "type": "string" },
+        "signatureBase64": { "type": "string" }
+      }
+    }
+  }
+}

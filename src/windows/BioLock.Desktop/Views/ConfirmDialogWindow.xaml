@@ -1,0 +1,61 @@
+<ui:FluentWindow x:Class="BioLock.Desktop.Views.ConfirmDialogWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="Confirm Action"
+                 Width="440"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 ShowInTaskbar="False"
+                 WindowStartupLocation="CenterOwner"
+                 ExtendsContentIntoTitleBar="True"
+                 Background="{StaticResource BioBgCardBrush}">
+    <Grid>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Grid.Row="0"
+                     Title="BioLock Confirmation"
+                     ShowMaximize="False"
+                     ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="24,14,24,24">
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
+                <Border x:Name="IconWell"
+                        Width="38"
+                        Height="38"
+                        CornerRadius="8"
+                        Background="{StaticResource BioWarningSubtleBrush}"
+                        Margin="0,0,12,0">
+                    <ui:SymbolIcon x:Name="DialogIcon"
+                                   Symbol="Warning24"
+                                   FontSize="20"
+                                   Foreground="{StaticResource BioWarningBrush}" />
+                </Border>
+                <TextBlock x:Name="TitleText"
+                           VerticalAlignment="Center"
+                           Style="{StaticResource BioSectionTitleStyle}"
+                           TextWrapping="Wrap" />
+            </StackPanel>
+
+            <TextBlock x:Name="MessageText"
+                       Style="{StaticResource BioSupportingTextStyle}"
+                       Margin="0,0,0,22" />
+
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                <ui:Button Style="{StaticResource BioSecondaryButtonStyle}"
+                           Content="Cancel"
+                           Margin="0,0,10,0"
+                           IsCancel="True"
+                           Click="OnCancelClick" />
+                <ui:Button x:Name="ConfirmButton"
+                           Style="{StaticResource BioPrimaryButtonStyle}"
+                           Content="Confirm"
+                           IsDefault="True"
+                           Click="OnConfirmClick" />
+            </StackPanel>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>

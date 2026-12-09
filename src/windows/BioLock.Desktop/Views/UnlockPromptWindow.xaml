@@ -1,0 +1,174 @@
+<ui:FluentWindow x:Class="BioLock.Desktop.Views.UnlockPromptWindow"
+                 xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                 xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                 xmlns:ui="http://schemas.lepo.co/wpfui/2022/xaml"
+                 Title="BioLock Authentication"
+                 Width="460"
+                 SizeToContent="Height"
+                 ResizeMode="NoResize"
+                 WindowStartupLocation="CenterScreen"
+                 ExtendsContentIntoTitleBar="True"
+                 Background="{StaticResource BioBgMainBrush}"
+                 Topmost="True">
+    <Grid Background="{StaticResource BioBgMainBrush}">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <ui:TitleBar Title="BioLock Verification" Grid.Row="0" ShowMaximize="False" ShowMinimize="False" />
+
+        <StackPanel Grid.Row="1" Margin="24,14,24,24">
+            <!-- Header Lockup -->
+            <StackPanel Orientation="Horizontal" Margin="0,0,0,16">
+                <Border Width="42"
+                        Height="42"
+                        CornerRadius="10"
+                        Background="{StaticResource BioAccentSubtleBrush}"
+                        BorderBrush="{StaticResource BioAccentPrimaryBrush}"
+                        BorderThickness="1"
+                        Margin="0,0,12,0">
+                    <ui:SymbolIcon Symbol="ShieldLock24" FontSize="22" Foreground="{StaticResource BioAccentPrimaryBrush}" />
+                </Border>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Style="{StaticResource BioSectionTitleStyle}"
+                               Text="{Binding TargetDisplayName, StringFormat='Unlock {0}'}" />
+                    <TextBlock Margin="0,2,0,0"
+                               Style="{StaticResource BioSupportingTextStyle}"
+                               Text="Verify your identity to access this application." />
+                </StackPanel>
+            </StackPanel>
+
+            <!-- Error Banner -->
+            <Border Style="{StaticResource BioErrorBannerStyle}"
+                    Visibility="{Binding ErrorMessage, Converter={StaticResource NullOrEmptyToVisibilityConverter}}">
+                <StackPanel Orientation="Horizontal">
+                    <ui:SymbolIcon Symbol="ErrorCircle20" Foreground="{StaticResource BioDangerBrush}" Margin="0,0,10,0" />
+                    <TextBlock Foreground="{StaticResource BioTextPrimaryBrush}" Text="{Binding ErrorMessage}" TextWrapping="Wrap" />
+                </StackPanel>
+            </Border>
+
+            <!-- Windows Hello -->
+            <Border Style="{StaticResource BioCardContainerStyle}"
+                    Padding="16"
+                    Margin="0,0,0,10"
+                    Visibility="{Binding IsWindowsHelloEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="Fingerprint20" FontSize="17" Foreground="{StaticResource BioAccentPrimaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="Windows Hello" />
+                    </StackPanel>
+                    <ui:Button Style="{StaticResource BioPrimaryButtonStyle}"
+                               HorizontalAlignment="Stretch"
+                               Command="{Binding VerifyWithWindowsHelloCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:SymbolIcon Symbol="Fingerprint20" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="Verify with Windows Hello" />
+                        </StackPanel>
+                    </ui:Button>
+                </StackPanel>
+            </Border>
+
+            <!-- Android Companion -->
+            <Border Style="{StaticResource BioCardContainerStyle}"
+                    Padding="16"
+                    Margin="0,0,0,10"
+                    Visibility="{Binding CanUseAndroidCompanion, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="PhoneLock20" FontSize="17" Foreground="{StaticResource BioAccentPrimaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="Android Companion" />
+                    </StackPanel>
+                    <ui:Button Style="{StaticResource BioSecondaryButtonStyle}"
+                               HorizontalAlignment="Stretch"
+                               Command="{Binding VerifyWithAndroidCompanionCommand}">
+                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center">
+                            <ui:SymbolIcon Symbol="PhoneCheckmark20" FontSize="16" Margin="0,0,8,0" />
+                            <TextBlock Text="Unlock with Paired Phone" />
+                        </StackPanel>
+                    </ui:Button>
+                    <TextBlock Margin="0,8,0,0"
+                               Style="{StaticResource BioSupportingTextStyle}"
+                               Text="{Binding CompanionStatusMessage}"
+                               TextWrapping="Wrap"
+                               Visibility="{Binding IsWaitingForCompanion, Converter={StaticResource BoolToVisibilityConverter}}" />
+                </StackPanel>
+            </Border>
+
+            <!-- BioLock PIN -->
+            <Border Style="{StaticResource BioCardContainerStyle}"
+                    Padding="16"
+                    Margin="0,0,0,10"
+                    Visibility="{Binding IsPinEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="Dialpad20" FontSize="17" Foreground="{StaticResource BioTextSecondaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="BioLock PIN" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:PasswordBox x:Name="PinPasswordBox"
+                                        Grid.Column="0"
+                                        Style="{StaticResource BioPasswordBoxStyle}"
+                                        PlaceholderText="Enter PIN"
+                                        PreviewKeyDown="OnPinPreviewKeyDown"
+                                        PasswordChanged="OnPinChanged" />
+                        <ui:Button Grid.Column="2"
+                                   Style="{StaticResource BioPrimaryButtonStyle}"
+                                   Content="Unlock"
+                                   Command="{Binding SubmitPinCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- BioLock Password -->
+            <Border Style="{StaticResource BioCardContainerStyle}"
+                    Padding="16"
+                    Margin="0,0,0,16"
+                    Visibility="{Binding IsPasswordEnabled, Converter={StaticResource BoolToVisibilityConverter}}">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                        <ui:SymbolIcon Symbol="Password20" FontSize="17" Foreground="{StaticResource BioTextSecondaryBrush}" Margin="0,0,8,0" />
+                        <TextBlock Style="{StaticResource BioCardHeadingStyle}" Text="BioLock Password" />
+                    </StackPanel>
+                    <Grid>
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="10" />
+                            <ColumnDefinition Width="Auto" />
+                        </Grid.ColumnDefinitions>
+                        <ui:PasswordBox x:Name="MasterPasswordBox"
+                                        Grid.Column="0"
+                                        Style="{StaticResource BioPasswordBoxStyle}"
+                                        PlaceholderText="Enter BioLock password"
+                                        PreviewKeyDown="OnPasswordPreviewKeyDown"
+                                        PasswordChanged="OnPasswordChanged" />
+                        <ui:Button Grid.Column="2"
+                                   Style="{StaticResource BioPrimaryButtonStyle}"
+                                   Content="Unlock"
+                                   IsDefault="True"
+                                   Command="{Binding SubmitPasswordCommand}" />
+                    </Grid>
+                </StackPanel>
+            </Border>
+
+            <!-- Footer -->
+            <Grid>
+                <ui:ProgressRing Width="20"
+                                 Height="20"
+                                 HorizontalAlignment="Left"
+                                 IsIndeterminate="True"
+                                 Visibility="{Binding IsBusy, Converter={StaticResource BoolToVisibilityConverter}}" />
+                <ui:Button HorizontalAlignment="Right"
+                           Style="{StaticResource BioSecondaryButtonStyle}"
+                           Content="Cancel"
+                           IsCancel="True"
+                           Command="{Binding CancelCommand}" />
+            </Grid>
+        </StackPanel>
+    </Grid>
+</ui:FluentWindow>
