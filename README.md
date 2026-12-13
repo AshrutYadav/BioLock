@@ -2,7 +2,44 @@
 
 > **Android Companion APK:** [Download BioLock Android Companion APK (Google Drive)](https://drive.google.com/drive/folders/1Qu7MVDB64tSF9kYGVCIIMQNjRLb0GHj3?usp=drive_link)
 
-BioLock is a local-first Windows 11 desktop application locker built with C# and .NET 10 (WPF + WPF-UI), with an architecture designed to support optional Android fingerprint authentication in a future milestone.
+BioLock is a local-first Windows 10/11 desktop application locker built with C# and .NET 10 (WPF + WPF-UI), with an Android Companion app for biometric unlock over local Wi-Fi (including optional Windows Lock-Screen / Sign-In unlock on Boot, Sleep, and `Win + L`).
+
+## Prerequisites
+
+- **OS:** Windows 10 or Windows 11 (64-bit)
+- **.NET:** [.NET 10 SDK](https://dotnet.microsoft.com/download/dotnet/10.0) (includes the .NET 10 Desktop Runtime)
+- **Android Companion (Optional):** Android device with fingerprint/biometric authentication enabled on the same Wi-Fi network
+- **Administrator Privileges (Optional):** Required only if you enable **Windows Unlock from Phone** (to register `BioLockLogonService`, `BioLock.CredentialProvider.dll`, and the firewall rule)
+- **C++ Compiler (Optional):** Only needed if you want to recompile `BioLock.CredentialProvider.dll` from source (MinGW-w64 `g++` or Visual Studio Build Tools with Windows SDK)
+
+## How to Run the Application
+
+### Option 1: Build and Run from Source (PowerShell)
+
+```powershell
+# 1. Build the Windows solution
+dotnet build BioLock.sln -c Release
+
+# 2. Start the background Agent and Desktop UI
+Start-Process ".\src\windows\BioLock.Agent\bin\Release\net10.0-windows10.0.22621.0\BioLock.Agent.exe"
+Start-Process ".\src\windows\BioLock.Desktop\bin\Release\net10.0-windows10.0.22621.0\BioLock.Desktop.exe"
+```
+
+### Option 2: Install the Release Bundle
+
+```powershell
+# Publish, verify all tests, stage installer bundle, and create portable ZIP:
+.\installer\Build-Release.ps1
+```
+
+Staged output is written to `artifacts/release/BioLock-1.0.0-win-x64/`. End users can install without Administrator rights via `Install.cmd` (or `Install-BioLock.ps1`).
+
+### Optional: Enable Windows Lock-Screen Unlock from Phone (Boot / Sleep / `Win + L`)
+
+1. Install the **Android Companion APK** (link at top) and pair your phone via **BioLock Desktop → Authentication → Pair Android Device**.
+2. Open **BioLock Desktop → Settings → Windows Unlock from Phone**.
+3. Enter your Windows username and Windows account password, then click **Enable & Register (Admin)** and approve the UAC prompt.
+4. Lock your PC (`Win + L`), sleep/wake, or reboot, then tap **Unlock Windows PC** in the Android app on the same Wi-Fi network.
 
 ## Current Development Status
 
