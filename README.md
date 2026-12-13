@@ -20,10 +20,13 @@ BioLock is a local-first Windows 10/11 desktop application locker built with C# 
 # 1. Build the Windows solution
 dotnet build BioLock.sln -c Release
 
-# 2. Start the background Agent and Desktop UI
+# 2. Start the Desktop UI (and start the Agent from within the Desktop UI),
+#    OR start both the Agent and Desktop UI with separate commands:
 Start-Process ".\src\windows\BioLock.Agent\bin\Release\net10.0-windows10.0.22621.0\BioLock.Agent.exe"
 Start-Process ".\src\windows\BioLock.Desktop\bin\Release\net10.0-windows10.0.22621.0\BioLock.Desktop.exe"
 ```
+
+> **Note:** If you only launch `BioLock.Desktop.exe`, you can start the background Agent directly from inside the Desktop UI. Alternatively, running the separate `BioLock.Agent.exe` command above also works fine.
 
 ### Option 2: Install the Release Bundle
 
